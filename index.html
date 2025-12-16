@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Traffic Lab – Analisis Lalu Lintas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- FONT -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- TOMTOM -->
+  <link rel="stylesheet" href="https://api.tomtom.com/maps-sdk-for-web/cdn/6.x/6.25.0/maps/maps.css">
+  <script src="https://api.tomtom.com/maps-sdk-for-web/cdn/6.x/6.25.0/maps/maps-web.min.js"></script>
+  <script src="https://api.tomtom.com/maps-sdk-for-web/cdn/6.x/6.25.0/services/services-web.min.js"></script>
+
+  <!-- CHART -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+
+  <!-- MATHJAX -->
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+</head>
+
+<body>
+
+<!-- ================= LANDING ================= -->
+<section id="landing">
+  <header class="landing-bar">
+    <div class="logo">Traffic <span>Lab</span></div>
+  </header>
+
+  <div class="landing-content">
+    <p class="tagline">MINI RISET • ANALISIS LALU LINTAS</p>
+    <h1>Analisis Kepadatan<br><span>Lalu Lintas</span></h1>
+
+    <p class="desc">
+      Aplikasi analisis lalu lintas berbasis <b>TomTom Traffic</b>
+      menggunakan <b>turunan numerik beda mundur</b>
+      untuk menganalisis dinamika kecepatan kendaraan secara real-time.
+    </p>
+
+    <div class="landing-buttons">
+      <button id="btn-fitur" class="menu-btn">Fitur</button>
+      <button id="btn-tutorial" class="menu-btn">Tutorial</button>
+      <button id="btn-konsep" class="menu-btn">Konsep</button>
+      <button id="btn-analisis" class="menu-btn primary">Analisis</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PAGES ================= -->
+<div id="pages" class="hidden">
+
+<header class="page-bar">
+  <div class="logo">Traffic <span>Lab</span></div>
+  <button id="btn-home" class="menu-btn small">Beranda</button>
+</header>
+
+<main class="container">
+
+<!-- ================= FITUR ================= -->
+<section id="sec-fitur" class="content-section hidden">
+  <h2>Fitur Utama</h2>
+
+  <div class="grid features">
+    <div class="card feature-card">
+      <h3>📍 Analisis Titik</h3>
+      <p>Analisis kondisi lalu lintas berbasis data kecepatan real-time.</p>
+    </div>
+
+    <div class="card feature-card">
+      <h3>📈 Grafik Kecepatan</h3>
+      <p>Visualisasi perubahan kecepatan kendaraan terhadap waktu.</p>
+    </div>
+
+    <div class="card feature-card">
+      <h3>📐 Turunan Numerik</h3>
+      <p>Perhitungan perubahan kecepatan menggunakan metode beda mundur.</p>
+    </div>
+
+    <div class="card feature-card">
+      <h3>🚦 Status Lalu Lintas</h3>
+      <p>Klasifikasi kondisi lalu lintas secara otomatis.</p>
+    </div>
+
+    <div class="card feature-card">
+      <h3>🗺️ Peta Interaktif</h3>
+      <p>Memilih titik pengamatan langsung pada peta.</p>
+    </div>
+
+    <div class="card feature-card">
+      <h3>📁 Ekspor Data</h3>
+      <p>Menyimpan data analisis dalam format CSV.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ================= TUTORIAL ================= -->
+<section id="sec-tutorial" class="content-section hidden tutorial-center">
+  <h2>Tutorial Penggunaan</h2>
+
+  <p class="tutorial-desc">
+    Ikuti langkah-langkah berikut untuk melakukan analisis
+    kepadatan lalu lintas berdasarkan data kecepatan kendaraan.
+  </p>
+
+  <ol class="tutorial-list">
+    <li>Pilih menu <b>Analisis</b>.</li>
+    <li>Klik satu titik pada peta sebagai lokasi pengamatan.</li>
+    <li>Sistem akan mengambil data kecepatan lalu lintas secara berkala.</li>
+    <li>Amati grafik kecepatan dan status kepadatan jalan.</li>
+    <li>Unduh data CSV untuk keperluan analisis lanjutan.</li>
+  </ol>
+</section>
+
+<!-- ================= KONSEP ================= -->
+<section id="sec-konsep" class="content-section hidden">
+  <h2>Konsep Matematika</h2>
+
+  <div class="grid">
+
+    <div class="card">
+      <h3>Rasio Kecepatan</h3>
+
+      <p>
+        Tingkat kepadatan lalu lintas ditentukan dari perbandingan antara
+        <b>kecepatan aktual kendaraan</b> dan <b>kecepatan bebas</b>.
+      </p>
+
+      <div class="formula">
+        $$ R = \frac{v}{v_{\text{free}}} $$
+      </div>
+
+      <p class="formula-desc">
+        dengan:
+      </p>
+      <ul class="list">
+        <li>$R$ : rasio kecepatan (tak berdimensi)</li>
+        <li>$v$ : kecepatan aktual kendaraan (km/jam)</li>
+        <li>$v_{\text{free}}$ : kecepatan bebas kendaraan (km/jam)</li>
+      </ul>
+
+      <p class="formula-desc">
+        Klasifikasi kondisi lalu lintas:
+      </p>
+      <ul class="list">
+        <li>$R \ge 0{,}8$ → <b>LANCAR</b></li>
+        <li>$0{,}5 \le R < 0{,}8$ → <b>PADAT</b></li>
+        <li>$R < 0{,}5$ → <b>MACET</b></li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Turunan Numerik (Beda Mundur)</h3>
+
+      <p>
+        Perubahan kecepatan kendaraan terhadap waktu dianalisis menggunakan
+        <b>turunan numerik orde pertama</b> dengan metode
+        <b>beda mundur</b>, karena data diperoleh secara diskrit dan periodik.
+      </p>
+
+      <div class="formula">
+        $$ v'(t_i) = \frac{v(t_i) - v(t_{i-1})}{\Delta t} $$
+      </div>
+
+      <p class="formula-desc">
+        dengan:
+      </p>
+      <ul class="list">
+        <li>$v'(t_i)$ : laju perubahan kecepatan pada waktu ke-$i$</li>
+        <li>$v(t_i)$ : kecepatan pada waktu pengamatan ke-$i$</li>
+        <li>$v(t_{i-1})$ : kecepatan pada waktu pengamatan sebelumnya</li>
+        <li>$\Delta t$ : selang waktu antar pengambilan data</li>
+      </ul>
+
+      <p class="formula-desc">
+        Interpretasi nilai turunan:
+      </p>
+      <ul class="list">
+        <li>$v'(t_i) < 0$ → Kemacetan meningkat</li>
+        <li>$v'(t_i) \approx 0$ → Kondisi stabil</li>
+        <li>$v'(t_i) > 0$ → Kondisi membaik</li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ================= ANALISIS ================= -->
+<section id="sec-analisis" class="content-section hidden">
+  <h2>Analisis Lalu Lintas</h2>
+
+  <div class="app">
+
+  <aside class="panel">
+
+    <div class="box">
+      <h3>Cari Lokasi</h3>
+      <button id="my-location-btn" class="menu-btn small">
+  📍 Lokasi Saya
+</button>
+
+      <div class="search-wrapper">
+        <div class="search">
+          <input id="search-input" type="text" placeholder="Cari lokasi..." />
+          <button id="search-btn" class="menu-btn small">Cari</button>
+        </div>
+
+        <div id="search-results" class="search-results hidden"></div>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>Status Lalu Lintas</h3>
+      <span id="status" class="badge">-</span>
+      <pre id="details"></pre>
+    </div>
+
+    <div class="box" id="calc-box">
+  <h3>Detail Perhitungan</h3>
+
+  <pre id="calc-detail">Klik salah satu baris data</pre>
+
+  <div id="delta-info">
+    ℹ Δt perhitungan ditetapkan tetap 10 detik untuk konsistensi analisis.
+  </div>
+</div>
+
+
+
+    <div class="box">
+      <h3>Riwayat Data</h3>
+      <div class="history-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Waktu</th>
+              <th>v</th>
+              <th>Status</th>
+              <th>dv/dt</th>
+            </tr>
+          </thead>
+          <tbody id="history-table"></tbody>
+        </table>
+      </div>
+      <button id="download-btn" class="menu-btn small">Unduh CSV</button>
+    </div>
+
+  </aside>
+
+  <main class="main">
+    <div id="map"></div>
+
+    <div class="box">
+      <h3>Grafik Kecepatan</h3>
+      <canvas id="speed-chart"></canvas>
+    </div>
+  </main>
+
+</div>
+
+</section>
+
+</main>
+
+<footer class="footer">
+  © 2025 Traffic Lab – Analisis Lalu Lintas
+</footer>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
